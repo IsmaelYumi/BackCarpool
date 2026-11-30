@@ -33,9 +33,9 @@ const envSchema = z.object({
   SMTP_PASS: z.string().default(''),
   EMAIL_FROM: z.string().default('no-reply@clab.app'),
 
-  APP_URL: z.string().default('http://localhost:3000'),
-  FRONTEND_URL: z.string().default('http://localhost:5173'),
-  CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  APP_URL: z.string().default('*'),
+  FRONTEND_URL: z.string().default('*'),
+  CORS_ORIGIN: z.string().default('*'),
 
   RATE_LIMIT_LOGIN_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   RATE_LIMIT_LOGIN_MAX: z.coerce.number().int().positive().default(5),

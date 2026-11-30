@@ -72,15 +72,11 @@ export function buildContainer() {
   const encryptionService = new BcryptService();
   const emailService = new NodemailerService();
   const pinGenerator = new PinGenerator(6);
-<<<<<<< HEAD
   const socketService = new SocketService();
-
-=======
   const codeHasher = new HmacVerificationCodeHasher();
   const verificationCodeTtlMs = parseDurationToMs(
     env.EMAIL_VERIFICATION_CODE_EXPIRES_IN,
   );
->>>>>>> 83fdddea59b84aee68354865a045b8529704bcd6
 
   const userRepository = new PrismaUserRepository(prisma);
   const institutionRepository = new PrismaInstitutionRepository(prisma);

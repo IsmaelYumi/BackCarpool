@@ -16,6 +16,12 @@ import { errorResponse } from '../../shared/utils/responseHandler';
 import { HttpStatus } from '../../shared/constants/statusCodes';
 import { registerWebSocket } from '../../presentation/websocket';
 
+const allowedOrigins = env.CORS_ORIGIN.split(',')
+  .map((origin: string) => origin.trim())
+  .filter((origin: string) => origin.length > 0);
+
+const allowAllOrigins = allowedOrigins.includes('*') || allowedOrigins.length === 0;
+
 export function createApp(container: Container): Application {
   const app = express();
 
@@ -24,10 +30,6 @@ export function createApp(container: Container): Application {
   if (trustProxy > 0) {
     app.set('trust proxy', trustProxy);
   }
-
-  const allowedOrigins = env.CORS_ORIGIN.split(',')
-    .map((origin: string) => origin.trim())
-    .filter((origin: string) => origin.length > 0);
 
   const isDevelopmentOrigin = (origin: string): boolean => {
     if (env.NODE_ENV === 'production') {
@@ -48,12 +50,19 @@ export function createApp(container: Container): Application {
     }
   };
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: false,
+    }),
+  );
   app.use(
     cors({
       origin: (origin, callback) => {
+        if (!origin || allowAllOrigins) {
+          return callback(null, true);
+        }
+
         const isAllowed =
-          !origin ||
           allowedOrigins.includes(origin) ||
           isDevelopmentOrigin(origin);
 
@@ -86,7 +95,9 @@ export function startServer(container: Container): http.Server {
 
   const io = new SocketIOServer(httpServer, {
     cors: {
-      origin: env.CORS_ORIGIN.split(',').map((origin: string) => origin.trim()),
+      origin: allowAllOrigins
+        ? (_origin, callback) => callback(null, true)
+        : allowedOrigins,
       credentials: true,
     },
   });
