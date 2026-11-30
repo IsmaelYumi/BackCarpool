@@ -10,9 +10,17 @@ export const swaggerSpec = {
   },
   servers: [
     {
-      url: 'http://localhost:3000/api/v1',
-      description: 'Servidor local',
+      url: '/api/v1',
+      description: 'Servidor actual (automático)',
     },
+    ...(process.env.RAILWAY_PUBLIC_DOMAIN
+      ? [
+          {
+            url: `https://${process.env.RAILWAY_PUBLIC_DOMAIN}/api/v1`,
+            description: 'Servidor Railway',
+          },
+        ]
+      : []),
   ],
   components: {
     securitySchemes: {
