@@ -3,7 +3,10 @@ import { IUserRepository } from '../../domain/repositories/IUserRepository';
 import { IAuthService } from '../interfaces/IAuthService';
 import { IEmailService } from '../interfaces/IEmailService';
 import { IVerificationCodeHasher } from '../interfaces/IVerificationCodeHasher';
-import { IVerificationCodeIssuer } from '../interfaces/IVerificationCodeIssuer';
+import {
+  IssuedVerificationCode,
+  IVerificationCodeIssuer,
+} from '../interfaces/IVerificationCodeIssuer';
 
 export class VerificationCodeIssuer implements IVerificationCodeIssuer {
   constructor(
@@ -14,7 +17,7 @@ export class VerificationCodeIssuer implements IVerificationCodeIssuer {
     private readonly ttlMs: number,
   ) {}
 
-  async issue(user: User, waitForDelivery = true): Promise<boolean> {
+  async issue(user: User, waitForDelivery = true): Promise<IssuedVerificationCode> {
     const code = this.authService.generateEmailVerificationCode();
     const expiresAt = new Date(Date.now() + this.ttlMs);
 
@@ -29,7 +32,7 @@ export class VerificationCodeIssuer implements IVerificationCodeIssuer {
         .sendVerificationCode(user.email, user.fullName, code)
         .catch(() => undefined);
 
-      return true;
+      return { sent: true, code };
     }
 
     try {
@@ -39,9 +42,9 @@ export class VerificationCodeIssuer implements IVerificationCodeIssuer {
         code,
       );
 
-      return true;
+      return { sent: true, code };
     } catch {
-      return false;
+      return { sent: false, code };
     }
   }
 }

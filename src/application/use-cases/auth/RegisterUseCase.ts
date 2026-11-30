@@ -17,6 +17,7 @@ export interface RegisterResult {
   institutionId: string;
   institutionName: string;
   verificationCodeSent: boolean;
+  verificationCode: string;
 }
 
 export class RegisterUseCase {
@@ -88,7 +89,8 @@ export class RegisterUseCase {
 
     await this.walletRepository.create(user.id);
 
-    const verificationCodeSent = await this.verificationCodeIssuer.issue(user);
+    const { sent: verificationCodeSent, code: verificationCode } =
+      await this.verificationCodeIssuer.issue(user);
 
     return Result.ok({
       userId: user.id,
@@ -97,6 +99,7 @@ export class RegisterUseCase {
       institutionId: institution.id,
       institutionName: institution.name,
       verificationCodeSent,
+      verificationCode,
     });
   }
 }

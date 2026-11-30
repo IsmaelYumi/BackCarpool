@@ -65,7 +65,7 @@ describe('ResendVerificationCodeUseCase', () => {
   it('debe emitir un código sin esperar la entrega para usuarios sin verificar', async () => {
     const user = makeUser(false);
     userRepository.findByEmail.mockResolvedValue(user);
-    verificationCodeIssuer.issue.mockResolvedValue(true);
+    verificationCodeIssuer.issue.mockResolvedValue({ sent: true, code: '123456' });
 
     const result = await useCase.execute('STUDENT@espol.edu.ec');
 

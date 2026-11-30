@@ -122,7 +122,7 @@ describe('RegisterUseCase', () => {
     userRepository.findByEmail.mockResolvedValue(null);
     institutionRepository.findById.mockResolvedValue(institution);
     encryptionService.hash.mockResolvedValue('hashed_password');
-    verificationCodeIssuer.issue.mockResolvedValue(true);
+    verificationCodeIssuer.issue.mockResolvedValue({ sent: true, code: '123456' });
     userRepository.create.mockResolvedValue(
       User.create({
         id: 'user_new',
@@ -150,6 +150,7 @@ describe('RegisterUseCase', () => {
 
     expect(result.isSuccess).toBe(true);
     expect(result.value.verificationCodeSent).toBe(true);
+    expect(result.value.verificationCode).toBe('123456');
     expect(userRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
         email: 'nuevo@espol.edu.ec',
@@ -166,7 +167,7 @@ describe('RegisterUseCase', () => {
     userRepository.findByEmail.mockResolvedValue(null);
     institutionRepository.findById.mockResolvedValue(institution);
     encryptionService.hash.mockResolvedValue('hashed_password');
-    verificationCodeIssuer.issue.mockResolvedValue(false);
+    verificationCodeIssuer.issue.mockResolvedValue({ sent: false, code: '654321' });
     userRepository.create.mockResolvedValue(
       User.create({
         id: 'user_new',
@@ -194,5 +195,6 @@ describe('RegisterUseCase', () => {
 
     expect(result.isSuccess).toBe(true);
     expect(result.value.verificationCodeSent).toBe(false);
+    expect(result.value.verificationCode).toBe('654321');
   });
 });
